@@ -6,3 +6,9 @@ updates:
     schedule:
       interval: "weekly" # 実行頻度（daily, weekly, monthly から選択）
     open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    groups:
+      uv-dependencies:
+        applies-to: "version-updates"
+        patterns: ["*"]
