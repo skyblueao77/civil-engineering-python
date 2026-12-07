@@ -15,9 +15,21 @@ dependencies = [
     "numpy>=2.5.2",
     "pandas>=3.0.5",
     "pandas-stubs>=3.0.5.260730",
+    "scikit-learn>=1.8.0",
     "scipy==1.18.1",
     "scipy-stubs==1.18.1.1",
+    "torch>=2.10.0",
 ]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
