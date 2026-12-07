@@ -16,8 +16,8 @@ To help learners and users run this repository safely, the following security co
 
 1. **Dependency Locking & Integrity (`uv.lock`)**: 依存パッケージのバージョンとハッシュを `uv.lock` で固定し、意図しないパッケージの混入や環境差異を防ぎます（`uv sync --locked` で検証可能）。
    Dependencies and hashes are locked in `uv.lock` (`uv sync --locked` enforces strict lockfile verification).
-2. **Automated Vulnerability Auditing (`Dependabot` + `pip-audit`)**: GitHub Dependabot による週次の `uv` 依存関係更新とセキュリティアラートに加え、CI で `pip-audit --strict` を定期実行して既知の脆弱性（CVE）を監視しています。
-   Dependabot monitors `uv` dependencies weekly, and CI runs `pip-audit --strict` to check for known vulnerabilities.
+2. **Automated Vulnerability Auditing (`Dependabot` + `pip-audit`)**: GitHub Dependabot による週次の `uv` 依存関係更新とセキュリティアラートに加え、CI で `pip-audit --strict -s osv` を定期実行して既知の脆弱性（CVE）を監視しています。
+   Dependabot monitors `uv` dependencies weekly, and CI runs `pip-audit --strict -s osv` to check for known vulnerabilities.
 3. **Static Security Analysis (`CodeQL` + `Ruff`)**: GitHub CodeQL および Ruff（スタイル・構文・インポート順および Bandit セキュリティルール `S`）により、安全でない関数呼び出しや問題のある実装パターンを自動検査しています。
    GitHub CodeQL and Ruff (including Bandit security rules `S`) scan scripts and notebooks for unsafe coding patterns.
 4. **Secret Scanning & Push Protection**: GitHub Secret Scanning / Push Protection および `.gitignore` により、APIキー・秘密鍵・`.env` 等の誤コミットを防止しています。

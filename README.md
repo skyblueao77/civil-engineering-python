@@ -81,7 +81,9 @@ The main topics include:
 - Numerical computing with NumPy
 - Scientific computing with SciPy
 - Working with GIS and spatial data using GeoPandas
-- Applying Python to structural and civil engineering problems (such as simply supported beam analysis)
+- Applying Python to structural and geotechnical problems (simply supported beams, 2D trusses, 1D Terzaghi consolidation)
+- Fundamentals of numerical analysis (Finite Difference Method and Finite Element Method)
+- Machine learning (scikit-learn), deep learning (PyTorch), and Physics-Informed Neural Networks (PINNs)
 - Working with Jupyter Notebooks
 - Managing Python environments and dependencies with uv
 - Understanding and verifying AI-generated Python code
@@ -107,6 +109,19 @@ The following materials are currently available.
 | Vol.7 | GeoPandas Introduction | `./qiita_07_geopandas/` | [土木のためのPython入門⑦ GeoPandas入門編](https://qiita.com/skyblueao77/items/3b64dff2020415332445) |
 | Vol.8 | Structural Analysis (Simply Supported Beam) | `./qiita_08_beam/` | [土木のためのPython入門⑧ 単純梁をPythonで解析してみよう](https://qiita.com/skyblueao77/items/cd31c475fdbf9d5a80f6) |
 | Vol.9 | Structural Analysis (2D Truss) | `./qiita_09_truss/` | Coming soon (article not yet created) |
+| Vol.10 | Geotechnics (Terzaghi 1D Consolidation Analytical) | `./qiita_10_consolidation/` | Coming soon (article not yet created) |
+| Vol.11 | Numerical Methods (FDM for 1D Consolidation) | `./qiita_11_fdm_consolidation/` | Coming soon (article not yet created) |
+| Vol.12 | Numerical Methods (1D Finite Element Method) | `./qiita_12_fem/` | Coming soon (article not yet created) |
+| Vol.13 | Machine Learning (scikit-learn for Civil Engineering) | `./qiita_13_sklearn/` | Coming soon (article not yet created) |
+| Vol.14 | Machine Learning (Surrogate Models for Beam & Consolidation) | `./qiita_14_ml_civil/` | Coming soon (article not yet created) |
+| Vol.15 | Deep Learning (PyTorch for Civil Engineering) | `./qiita_15_pytorch/` | Coming soon (article not yet created) |
+| Vol.16 | Deep Learning (NN Approximation of Civil Phenomena) | `./qiita_16_nn_civil/` | Coming soon (article not yet created) |
+| Vol.17 | Automatic Differentiation (PyTorch Autograd) | `./qiita_17_autograd/` | Coming soon (article not yet created) |
+| Vol.18 | Physics-Informed NN (PINN Introduction) | `./qiita_18_pinn_intro/` | Coming soon (article not yet created) |
+| Vol.19 | PINN Application (Euler-Bernoulli Beam Deflection) | `./qiita_19_pinn_beam/` | Coming soon (article not yet created) |
+| Vol.20 | PINN Application (Terzaghi 1D Consolidation PDE) | `./qiita_20_pinn_consolidation/` | Coming soon (article not yet created) |
+| Vol.21 | PINN Application (Inverse Problem for cv) | `./qiita_21_pinn_inverse/` | Coming soon (article not yet created) |
+| Vol.22 | Synthesis (Analytical vs FDM vs FEM vs ML vs NN vs PINN) | `./qiita_22_comparison/` | Coming soon (article not yet created) |
 
 Each volume generally includes:
 
@@ -175,6 +190,8 @@ The main environment consists of:
 - Matplotlib
 - SciPy
 - GeoPandas
+- scikit-learn
+- PyTorch
 
 There are two main ways to use the learning materials.
 
@@ -305,6 +322,8 @@ The main dependencies currently include:
 | Matplotlib | Data visualization |
 | SciPy | Scientific computing |
 | GeoPandas | GIS and spatial data processing |
+| scikit-learn | Machine learning (regression, preprocessing, evaluation) |
+| PyTorch | Deep learning, automatic differentiation, and PINNs |
 | Jupyter | Notebook environment |
 | ipykernel | Python kernel |
 
@@ -354,7 +373,7 @@ This repository treats security, dependency auditing, reproducibility, and code 
 - **Automated CI & Security Verification (GitHub Actions)**:
   - Workflows ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) run with least-privilege permissions (`contents: read`) and without third-party GitHub Actions.
   - Every push and pull request runs `uv lock --check`, full Ruff checks (`E`, `F`, `I`, `S`: style, pyflakes, import sorting, and flake8-bandit security), and `pytest --nbmake` (unit tests + all Jupyter Notebooks).
-  - **`pip-audit --strict`** runs on changes and weekly on schedule to detect known vulnerabilities (CVEs) in dependencies.
+  - **`pip-audit --strict -s osv`** runs on changes and weekly on schedule to detect known vulnerabilities (CVEs) in dependencies.
 
 Useful links:
 
@@ -384,7 +403,7 @@ The development workflow includes tools such as:
 - **Ruff**: Static analysis, code quality, and Bandit security checks (`S`)
 - **uv lock --check**: Verifies consistency between `pyproject.toml` and `uv.lock`
 - **Pytest / nbmake**: Automated testing and execution-based testing of all Jupyter Notebooks
-- **pip-audit**: Dependency vulnerability scanning (`uv run pip-audit --strict`)
+- **pip-audit**: Dependency vulnerability scanning (`uv run pip-audit --strict -s osv`)
 
 Developers can run all configured pre-commit checks manually:
 
@@ -709,7 +728,7 @@ Contributors should also read:
 
 Pushing a semantic version tag (for example, `v1.4.0`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to automatically verify the codebase and publish a GitHub Release:
 
-1. Runs `uv lock --check`, full Ruff lint and security rules (`E`, `F`, `I`, `S`), `pip-audit --strict`, and `pytest --nbmake` (unit tests and all notebooks).
+1. Runs `uv lock --check`, full Ruff lint and security rules (`E`, `F`, `I`, `S`), `pip-audit --strict -s osv`, and `pytest --nbmake` (unit tests and all notebooks).
 2. Once all checks pass, generates categorized release notes using [`.github/release.yml`](.github/release.yml), attaches `SHA256SUMS.txt`, and publishes the GitHub Release.
 
 ```bash

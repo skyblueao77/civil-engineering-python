@@ -72,7 +72,9 @@
 * NumPyによる数値計算
 * SciPyによる科学技術計算
 * GeoPandasによるGIS・地理空間データの扱い
-* 構造力学・土木工学の課題に対するPythonの応用（単純梁の解析など）
+* 構造力学・地盤工学の課題に対するPythonの応用（単純梁・2次元トラス・Terzaghi一次元圧密）
+* 数値解析の基礎（有限差分法 FDM・有限要素法 FEM）
+* 機械学習（scikit-learn）・深層学習（PyTorch）・物理情報ニューラルネットワーク（PINN）の応用
 * Jupyter Notebookの使い方
 * uvを用いたPython環境および依存関係の管理
 * AIが生成したPythonコードの理解と検証
@@ -98,6 +100,19 @@
 | Vol.7 | GeoPandas入門編 | `./qiita_07_geopandas/` | [土木のためのPython入門⑦ GeoPandas入門編](https://qiita.com/skyblueao77/items/3b64dff2020415332445) |
 | Vol.8 | 構造解析編（単純梁） | `./qiita_08_beam/` | [土木のためのPython入門⑧ 単純梁をPythonで解析してみよう](https://qiita.com/skyblueao77/items/cd31c475fdbf9d5a80f6) |
 | Vol.9 | 構造解析編（2次元トラス） | `./qiita_09_truss/` | 準備中（第9回記事は未作成） |
+| Vol.10 | 地盤工学（Terzaghi一次元圧密・理論解） | `./qiita_10_consolidation/` | 準備中（第10回記事は未作成） |
+| Vol.11 | 数値解析（有限差分法による一次元圧密） | `./qiita_11_fdm_consolidation/` | 準備中（第11回記事は未作成） |
+| Vol.12 | 数値解析（1次元有限要素法入門） | `./qiita_12_fem/` | 準備中（第12回記事は未作成） |
+| Vol.13 | 機械学習（土木のためのscikit-learn入門） | `./qiita_13_sklearn/` | 準備中（第13回記事は未作成） |
+| Vol.14 | 機械学習（梁・圧密のサロゲートモデル） | `./qiita_14_ml_civil/` | 準備中（第14回記事は未作成） |
+| Vol.15 | 深層学習（土木のためのPyTorch入門） | `./qiita_15_pytorch/` | 準備中（第15回記事は未作成） |
+| Vol.16 | 深層学習（NNによる土木現象の近似） | `./qiita_16_nn_civil/` | 準備中（第16回記事は未作成） |
+| Vol.17 | 自動微分（PyTorch Autogradと高階微分） | `./qiita_17_autograd/` | 準備中（第17回記事は未作成） |
+| Vol.18 | 物理情報NN（PINN入門） | `./qiita_18_pinn_intro/` | 準備中（第18回記事は未作成） |
+| Vol.19 | PINN応用（Euler-Bernoulli梁のたわみ） | `./qiita_19_pinn_beam/` | 準備中（第19回記事は未作成） |
+| Vol.20 | PINN応用（Terzaghi一次元圧密 PDE） | `./qiita_20_pinn_consolidation/` | 準備中（第20回記事は未作成） |
+| Vol.21 | PINN応用（逆解析による圧密係数同定） | `./qiita_21_pinn_inverse/` | 準備中（第21回記事は未作成） |
+| Vol.22 | 総まとめ（解析解・FDM・FEM・ML・NN・PINN比較） | `./qiita_22_comparison/` | 準備中（第22回記事は未作成） |
 
 各巻には基本的に以下が含まれます。
 
@@ -170,6 +185,8 @@ uv.lock
 * Matplotlib
 * SciPy
 * GeoPandas
+* scikit-learn
+* PyTorch
 
 学習教材の利用方法は、大きく分けて2通りあります。
 
@@ -307,6 +324,8 @@ READMEを読みながら、Notebookを実行したりサンプルコードを書
 | Matplotlib | データの可視化（グラフ描画） |
 | SciPy | 科学技術計算 |
 | GeoPandas | GIS・地理空間データの処理 |
+| scikit-learn | 機械学習（回帰・前処理・評価） |
+| PyTorch | 深層学習・自動微分・PINN |
 | Jupyter | ノートブック環境 |
 | ipykernel | Pythonカーネル |
 
@@ -357,7 +376,7 @@ uv sync
 * **CI による自動検証（GitHub Actions）**:
   * ワークフロー（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）は最小権限（`contents: read`）かつ外部サードパーティ製 Action に依存しない構成で運用しています。
   * すべての push / Pull Request で `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`: スタイル・構文・インポート順・flake8-bandit セキュリティ）、および `pytest --nbmake` によるユニットテストと全 Notebook の実行テストを実施しています。
-  * 定期実行（毎週）および変更時に **`pip-audit --strict`** を実行し、依存パッケージに既知の脆弱性（CVE）がないか検査しています。
+  * 定期実行（毎週）および変更時に **`pip-audit --strict -s osv`** を実行し、依存パッケージに既知の脆弱性（CVE）がないか検査しています。
 
 関連リンク:
 
@@ -387,7 +406,7 @@ uv sync
 * **Ruff**: 静的解析、コード品質チェック、および Bandit セキュリティルール（`S`）検査
 * **uv lock --check**: `pyproject.toml` と `uv.lock` の整合性確認
 * **Pytest / nbmake**: 自動テストおよび全 Jupyter Notebook の実行テスト
-* **pip-audit**: 依存パッケージの既知脆弱性チェック（`uv run pip-audit --strict`）
+* **pip-audit**: 依存パッケージの既知脆弱性チェック（`uv run pip-audit --strict -s osv`）
 
 手動で事前にチェックを実行したい場合は、以下を実行します。
 
@@ -723,7 +742,7 @@ uv run ruff check --fix .
 
 本リポジトリでは、セマンティックバージョニング形式のタグ（例: `v1.4.0`）をプッシュすると、[`.github/workflows/release.yml`](.github/workflows/release.yml) により自動検証と GitHub Release の作成が行われます。
 
-1. `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`）、`pip-audit --strict`、`pytest --nbmake`（ユニットテストおよび全 Notebook）を自動実行します。
+1. `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`）、`pip-audit --strict -s osv`、`pytest --nbmake`（ユニットテストおよび全 Notebook）を自動実行します。
 2. 全チェック通過後、[`.github/release.yml`](.github/release.yml) のカテゴリ定義に沿ってリリースノートを自動生成し、`SHA256SUMS.txt` を添付して GitHub Release を公開します。
 
 ```bash
