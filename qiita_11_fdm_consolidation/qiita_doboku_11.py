@@ -106,7 +106,7 @@ def terzaghi_analytical_grid(z, t_sec, u0, cv, Hd, n_terms=200):
             * np.sin(lam * Z / Hd)
             * np.exp(-(lam**2) * Tv)
         )
-    u[:, 0] = u0
+    u[:, np.asarray(t_sec) == 0] = u0
     u[0, :] = 0.0
     u[-1, :] = 0.0
     return u
@@ -353,12 +353,17 @@ axes[0].legend(fontsize=8)
 nz_list = [11, 21, 41, 81]
 rmse_list = []
 for nz_test in nz_list:
+    stride_t = ((nz_test - 1) // 10) ** 2
+    n_steps_t = 365 * stride_t
     z_t, t_t, u_t, _ = solve_consolidation_fdm_crank_nicolson(
-        H=H, cv=cv, u0=u0, t_end_sec=t_end_sec, nz=nz_test, n_steps=365
+        H=H, cv=cv, u0=u0, t_end_sec=t_end_sec, nz=nz_test, n_steps=n_steps_t
     )
     u_ref = terzaghi_analytical_grid(z_t, t_t, u0, cv, Hd)
-    # 初期不連続のある t=0 を除いた領域で評価
-    _, rmse_t, _ = error_metrics(u_t[:, 1:] / 1000.0, u_ref[:, 1:] / 1000.0)
+    # 初期不連続のある t=0 を除き、共通の時刻（1日刻み）で誤差を評価
+    _, rmse_t, _ = error_metrics(
+        u_t[:, stride_t::stride_t] / 1000.0,
+        u_ref[:, stride_t::stride_t] / 1000.0,
+    )
     rmse_list.append(rmse_t)
 
 dz_list = [H / (n - 1) for n in nz_list]

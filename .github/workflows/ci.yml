@@ -66,4 +66,5 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Audit installed packages for known vulnerabilities
-        run: uv run pip-audit --strict -s osv
+        run: |
+          uv run pip-audit --strict -s osv --timeout 60 || uv run pip-audit --strict -s osv --timeout 60

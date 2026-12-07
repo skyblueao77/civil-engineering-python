@@ -99,7 +99,7 @@ def terzaghi_analytical_grid(z, t_sec, n_terms=200):
             * np.sin(lam * Z / Hd)
             * np.exp(-(lam**2) * Tv)
         )
-    u[:, 0] = u0
+    u[:, np.asarray(t_sec) == 0] = u0
     u[0, :] = 0.0
     u[-1, :] = 0.0
     return u

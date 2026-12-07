@@ -234,7 +234,7 @@ print(f"[外挿 L>15m] {'Log-Space Ridge':<18s} RMSE = {rmse_ex_log:.6f} mm")
 # ここでは **$0 \le t \le 365\ \mathrm{days}$** の範囲のデータを使ってモデルを学習し、
 #
 # * 内挿性能：$0 \le t \le 365\ \mathrm{days}$ 内のランダムな検証点
-# * 外挿性能：**将来時刻 $t = 500\ \mathrm{days}$** の過剰間隙水圧分布
+# * 外挿性能：**将来時刻 $t = 550\ \mathrm{days}$** の過剰間隙水圧分布
 #
 # がどう予測されるかを確認します。
 

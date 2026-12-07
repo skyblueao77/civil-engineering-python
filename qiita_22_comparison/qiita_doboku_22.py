@@ -60,9 +60,9 @@
 #
 # * 層厚 $H = 10.0\ \mathrm{m}$ ($H_d = 5.0\ \mathrm{m}$), $c_v = 1.0 \times 10^{-6}\ \mathrm{m^2/s}$, $u_0 = 100\ \mathrm{kPa}$
 # * 評価グリッド：深さ $z \in [0, 10]\ \mathrm{m}$（41点）
-# * **内挿評価区間**：$t \in [10, 300]\ \mathrm{days}$（30点）
+# * **内挿評価区間**：$t \in [12, 292]\ \mathrm{days}$（29点、学習時刻 $5, 10, \dots, 300$ と非重複）
 # * **外挿評価区間**：$t \in [320, 600]\ \mathrm{days}$（29点）
-# * **データ駆動モデル（ML / NN）の学習データ**：$t \in [5, 300]\ \mathrm{days}$ 上の理論解グリッドデータのみを使用（$t > 300\ \mathrm{days}$ は一切見せない）
+# * **データ駆動モデル（ML / NN）の学習データ**：$t \in [5, 300]\ \mathrm{days}$（60点、5日刻み）上の理論解グリッドデータのみを使用（$t > 300\ \mathrm{days}$ は一切見せない）
 # * **物理ベース手法（FDM / FEM / PINN）**：$t \in [0, 600]\ \mathrm{days}$ 全域を物理方程式と初期・境界条件のみで解く（内部教師データゼロ）
 
 # %%
@@ -87,7 +87,7 @@ t_max_days = 600.0
 t_max_sec = t_max_days * SEC_PER_DAY
 
 z_eval = np.linspace(0.0, H, 41)
-t_interp_days = np.linspace(10.0, 300.0, 30)
+t_interp_days = np.linspace(12.0, 292.0, 29)
 t_extrap_days = np.linspace(320.0, 600.0, 29)
 
 
@@ -222,8 +222,8 @@ print(f"FDM 計算時間: {time_fdm:.4f} s, FEM 計算時間: {time_fem:.4f} s")
 # # 3. データ駆動手法（ML・NN）と PINN を実行する
 
 # %%
-# ML / NN 用の学習データ（t in [5, 300] days のみ）
-t_train_days = np.linspace(5.0, 300.0, 45)
+# ML / NN 用の学習データ（t in [5, 300] days、5日刻みのみ）
+t_train_days = np.linspace(5.0, 300.0, 60)
 Zm_tr, Tm_tr = np.meshgrid(z_eval, t_train_days, indexing="ij")
 Um_tr = terzaghi_analytical(z_eval, t_train_days * SEC_PER_DAY) / 1000.0
 X_ml_tr = np.column_stack([Zm_tr.ravel(), Tm_tr.ravel()])
@@ -420,7 +420,7 @@ for name, pred_in, pred_ex, t_tr, t_inf in entries:
 df_cmp = pd.DataFrame(summary)
 print(df_cmp.round(4).to_string(index=False))
 
-# 内挿 (t=150日) と外挿 (t=500日) の等時曲線比較 + RMSE 棒グラフ
+# 内挿 (t≈152日) と外挿 (t=500日) の等時曲線比較 + RMSE 棒グラフ
 fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.8))
 
 idx_in = int(np.argmin(np.abs(t_interp_days - 150.0)))
@@ -433,14 +433,14 @@ for name, pred_in, pred_ex, _, _ in entries:
     axes[1].plot(pred_ex[:, idx_ex], z_eval, linestyle=ls, linewidth=lw, label=name)
 
 axes[0].invert_yaxis()
-axes[0].set_title("Interpolation (t = 150 days)")
+axes[0].set_title(f"Interpolation (t = {t_interp_days[idx_in]:.0f} days)")
 axes[0].set_xlabel("u [kPa]")
 axes[0].set_ylabel("Depth z [m]")
 axes[0].grid(True)
 axes[0].legend(fontsize=8)
 
 axes[1].invert_yaxis()
-axes[1].set_title("Extrapolation (t = 500 days)")
+axes[1].set_title(f"Extrapolation (t = {t_extrap_days[idx_ex]:.0f} days)")
 axes[1].set_xlabel("u [kPa]")
 axes[1].set_ylabel("Depth z [m]")
 axes[1].grid(True)
@@ -453,7 +453,7 @@ axes[2].bar(
     x_pos - width / 2,
     plot_df["Interp RMSE [kPa]"],
     width,
-    label="Interpolation (10-300 d)",
+    label="Interpolation (12-292 d)",
 )
 axes[2].bar(
     x_pos + width / 2,

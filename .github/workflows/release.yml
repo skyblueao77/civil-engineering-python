@@ -67,7 +67,8 @@ jobs:
         run: uv run ruff check .
 
       - name: Audit dependencies for known vulnerabilities
-        run: uv run pip-audit --strict -s osv
+        run: |
+          uv run pip-audit --strict -s osv --timeout 60 || uv run pip-audit --strict -s osv --timeout 60
 
       - name: Run pytest unit tests and execute all notebooks
         run: uv run pytest --nbmake
