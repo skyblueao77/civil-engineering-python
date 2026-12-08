@@ -49,3 +49,9 @@ select = ["E", "F", "I", "S"] # E: Error, F: Pyflakes, I: isort, S: flake8-bandi
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"] # pytest では assert を使用するため除外
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = [
+    "ignore:FigureCanvasAgg is non-interactive, and thus cannot be shown:UserWarning",
+]

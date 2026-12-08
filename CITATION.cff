@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these educational materials or code examples, please cite this repository."
+type: software
+title: "Python for Civil Engineering (土木のためのPython入門)"
+abstract: >-
+  Introductory Python learning materials for civil, environmental, and urban
+  engineering students, covering data analysis, visualization, GIS, structural
+  and geotechnical mechanics, FDM/FEM, machine learning, and Physics-Informed
+  Neural Networks (PINNs).
+authors:
+  - alias: "skyblueao77"
+license: MIT
+repository-code: "https://github.com/skyblueao77/civil-engineering-python"
+url: "https://qiita.com/skyblueao77/items/ea31e9890f6368b25e19"
+version: "1.5.0"
+date-released: "2026-12-08"
+keywords:
+  - civil-engineering
+  - python
+  - education
+  - jupyter-notebook
+  - structural-analysis
+  - geotechnical-engineering
+  - finite-element-method
+  - pinn

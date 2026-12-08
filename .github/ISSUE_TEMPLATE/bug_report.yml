@@ -1,0 +1,73 @@
+name: 🐛 バグ・コードエラー報告 (Bug Report)
+description: 教材コードやテストが動かない・期待どおりに動作しない場合 / Report a bug or execution error
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ご報告ありがとうございます！再現確認のため、以下の項目をご記入ください。
+        Thank you for reporting an issue! Please provide the details below so we can reproduce it.
+
+  - type: dropdown
+    id: volume
+    attributes:
+      label: 対象教材 / Target Material
+      description: 問題が発生した巻・ディレクトリを選択してください / Select the affected volume or area
+      options:
+        - "Vol.1 環境構築 / Root setup"
+        - "Vol.2 基本文法 (qiita_02_basic)"
+        - "Vol.3 pandas (qiita_03_pandas)"
+        - "Vol.4 Matplotlib (qiita_04_matplotlib)"
+        - "Vol.5 NumPy (qiita_05_numpy)"
+        - "Vol.6 SciPy (qiita_06_scipy)"
+        - "Vol.7 GeoPandas (qiita_07_geopandas)"
+        - "Vol.8 単純梁 (qiita_08_beam)"
+        - "Vol.9 2次元トラス (qiita_09_truss)"
+        - "Vol.10〜22 圧密・FEM・ML・PINN (qiita_10_* 〜 qiita_22_*)"
+        - "CI / テスト / その他 (CI, Tests, Other)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 実行環境 / Execution Environment
+      options:
+        - "Google Colab"
+        - "uv (Windows)"
+        - "uv (macOS)"
+        - "uv (Linux)"
+        - "その他 / Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 発生している問題 / Description
+      description: 何が起きたか、本来どうなるべきかを簡潔にご記入ください。
+      placeholder: "例: セル 12 を実行すると ModuleNotFoundError が発生する。"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順・コマンド / Steps to Reproduce
+      placeholder: |
+        1. `uv sync` を実行
+        2. `uv run python ...` を実行
+        3. エラー発生
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: エラーメッセージ・ログ / Error Output
+      description: 個人情報やトークンが含まれていないことを確認のうえ貼り付けてください。
+      render: text
+    validations:
+      required: false

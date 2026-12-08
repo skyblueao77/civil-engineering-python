@@ -30,10 +30,8 @@ jobs:
           git fetch --depth 1 origin "${GITHUB_SHA}"
           git checkout --detach FETCH_HEAD
 
-      - name: Install uv
-        run: |
-          curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh | sh
-          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Setup uv (pinned & SHA-256 verified)
+        uses: ./.github/actions/setup-uv
 
       - name: Verify uv.lock consistency
         run: uv lock --check
@@ -47,6 +45,14 @@ jobs:
       - name: Run pytest unit tests and execute all notebooks
         run: uv run pytest --nbmake
 
+      - name: Write CI summary
+        if: always()
+        run: |
+          {
+            echo "### CI Verification Summary"
+            echo "- \`uv lock --check\`, \`ruff check .\`, and \`pytest --nbmake\` finished with job status: **${{ job.status }}**"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   dependency-audit:
     name: Dependency Vulnerability Audit (pip-audit)
     runs-on: ubuntu-latest
@@ -59,10 +65,8 @@ jobs:
           git fetch --depth 1 origin "${GITHUB_SHA}"
           git checkout --detach FETCH_HEAD
 
-      - name: Install uv
-        run: |
-          curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh | sh
-          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Setup uv (pinned & SHA-256 verified)
+        uses: ./.github/actions/setup-uv
 
       - name: Install dependencies strictly from uv.lock
         run: uv sync --locked --all-groups

@@ -63,10 +63,8 @@ jobs:
             git checkout --detach FETCH_HEAD
           fi
 
-      - name: Install uv
-        run: |
-          curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh | sh
-          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Setup uv (pinned & SHA-256 verified)
+        uses: ./.github/actions/setup-uv
 
       - name: Verify uv.lock consistency
         run: uv lock --check
@@ -92,7 +90,6 @@ jobs:
     permissions:
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
       EVENT_NAME: ${{ github.event_name }}
       INPUT_TAG: ${{ inputs.tag }}
       INPUT_PREV_TAG: ${{ inputs.previous_tag }}
@@ -125,6 +122,8 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Generate diff summary and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ARGS=(
             --tag "${RELEASE_TAG}"
@@ -139,34 +138,50 @@ jobs:
           cat release_notes.md >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           RELEASE_TITLE=$(cat release_title.txt)
-          CREATE_FLAGS=()
-          EDIT_FLAGS=()
+          PRERELEASE_FLAG=()
           if [[ "${RELEASE_TAG}" == *-* ]]; then
-            CREATE_FLAGS+=(--prerelease)
-            EDIT_FLAGS+=(--prerelease)
-          else
-            EDIT_FLAGS+=(--prerelease=false)
-          fi
-          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRAFT}" = "true" ]; then
-            CREATE_FLAGS+=(--draft)
-            EDIT_FLAGS+=(--draft)
-          else
-            EDIT_FLAGS+=(--draft=false)
+            PRERELEASE_FLAG+=(--prerelease)
           fi
 
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            echo "Release ${RELEASE_TAG} already exists; updating notes and checksums."
+            IS_DRAFT=$(gh release view "${RELEASE_TAG}" --json isDraft --jq .isDraft)
+            if [ "${IS_DRAFT}" != "true" ]; then
+              IMMUTABLE=$(gh api "repos/${GITHUB_REPOSITORY}/immutable-releases" --jq .enabled 2>/dev/null || echo "false")
+              if [ "${IMMUTABLE}" = "true" ]; then
+                echo "Release ${RELEASE_TAG} is already published and Immutable Releases are enabled; cannot modify published release." >&2
+                exit 1
+              fi
+            fi
+            echo "Release ${RELEASE_TAG} already exists (isDraft=${IS_DRAFT}); updating notes and checksums."
+            EDIT_FLAGS=()
+            if [[ "${RELEASE_TAG}" == *-* ]]; then
+              EDIT_FLAGS+=(--prerelease)
+            else
+              EDIT_FLAGS+=(--prerelease=false)
+            fi
+            if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRAFT}" = "true" ]; then
+              EDIT_FLAGS+=(--draft)
+            else
+              EDIT_FLAGS+=(--draft=false)
+            fi
+            gh release upload "${RELEASE_TAG}" SHA256SUMS.txt --clobber
             gh release edit "${RELEASE_TAG}" \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
               "${EDIT_FLAGS[@]}"
-            gh release upload "${RELEASE_TAG}" SHA256SUMS.txt --clobber
           else
+            # Create as draft first so all assets are attached before publishing (Immutable Releases best practice)
             gh release create "${RELEASE_TAG}" SHA256SUMS.txt \
               --verify-tag \
+              --draft \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
-              "${CREATE_FLAGS[@]}"
+              "${PRERELEASE_FLAG[@]}"
+            if ! { [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRAFT}" = "true" ]; }; then
+              gh release edit "${RELEASE_TAG}" --draft=false
+            fi
           fi

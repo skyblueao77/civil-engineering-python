@@ -32,14 +32,16 @@ If you would like to contribute code or documentation changes, please follow the
 
 ## 📝 Notes for Development and Submission
 
-* **Notebook execution results:** When committing `.ipynb` files, please clear unnecessary output cells or make sure the notebook has been executed successfully and contains the correct results.
+* **Issue Forms & Discussions:** Please use the YAML Issue Forms when filing bugs or suggestions, and use [Discussions](https://github.com/skyblueao77/civil-engineering-python/discussions) for general learning questions.
+* **Pull Requests & Verification:** Follow `.github/PULL_REQUEST_TEMPLATE.md` and verify your changes locally before opening a PR (`uv lock --check`, `uv run ruff check .`, `uv run pytest --nbmake`).
+* **Notebook execution results:** When committing `.ipynb` files, please clear unnecessary output cells or make sure the notebook executes cleanly under `pytest --nbmake`.
 * **License:** Submitted content will be published under the same [MIT License](./LICENSE) as this repository.
 
 ## 💡 貢献の方法
 
 ### 1. Issue（課題・提案）を立てる
 
-以下のような場合は、お気軽に [Issues](https://github.com/skyblueao77/civil-engineering-python/issues) から新しいIssueを作成してください。
+以下のような場合は、お気軽に [Issues](https://github.com/skyblueao77/civil-engineering-python/issues) からテンプレート（Issue Forms）を使って新しいIssueを作成してください（学習上の質問は [Discussions](https://github.com/skyblueao77/civil-engineering-python/discussions) をご利用ください）。
 
 * **バグ報告:** コードが動かない、説明と挙動が異なる場合
 * **改善提案:** 解説の誤り、より分かりやすい書き方の提案
@@ -51,11 +53,12 @@ If you would like to contribute code or documentation changes, please follow the
 
 1. このリポジトリを **Fork** します。
 2. 作業用ブランチを作成します (`git checkout -b feature/amazing-feature`)。
-3. 変更をコミットします (`git commit -m 'Add Vol.4 draft'`)。
+3. 変更をコミットします (`git commit -m 'feat: Add Vol.4 draft'`)。
 4. ブランチにプッシュします (`git push origin feature/amazing-feature`)。
-5. GitHub上で **Pull Request** を作成します。
+5. GitHub上で **Pull Request** を作成します（PRテンプレートのチェックリストをご確認のうえ提出してください）。
 
 ## 📝 開発・提出時の注意点
 
-* **Notebookの実行結果:** `.ipynb` ファイルをコミットする際は、不要な出力セルをクリアするか、正しく実行された状態にしてください。
+* **ローカル検証:** PR 提出前に `uv lock --check`、`uv run ruff check .`、`uv run pytest --nbmake` が通過することを確認してください。
+* **Notebookの実行結果:** `.ipynb` ファイルをコミットする際は、不要な出力セルをクリアするか、`pytest --nbmake` でエラーなく実行できる状態にしてください。
 * **ライセンス:** 提出されたコンテンツは本リポジトリと同じ [MIT License](./LICENSE) のもとで公開されます。
