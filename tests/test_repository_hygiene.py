@@ -82,10 +82,19 @@ def test_workflows_enforce_local_only_and_security_hardening() -> None:
         # Note: PyYAML (YAML 1.1) parses unquoted `on:` as boolean True
         triggers = wf.get("on") if "on" in wf else wf.get(True)
         assert triggers is not None, f"{wf_path.name} missing triggers"
-        if isinstance(triggers, dict):
-            assert "pull_request_target" not in triggers, (
-                f"{wf_path.name} must not use pull_request_target on a public repo"
+        if isinstance(triggers, str):
+            trigger_names = [triggers]
+        elif isinstance(triggers, list):
+            trigger_names = [str(item) for item in triggers]
+        elif isinstance(triggers, dict):
+            trigger_names = [str(key) for key in triggers]
+        else:
+            raise AssertionError(
+                f"{wf_path.name} has unsupported triggers type: {type(triggers)}"
             )
+        assert "pull_request_target" not in trigger_names, (
+            f"{wf_path.name} must not use pull_request_target on a public repo"
+        )
 
         assert wf.get("permissions") == {"contents": "read"}, (
             f"{wf_path.name} must declare read-only top-level permissions"

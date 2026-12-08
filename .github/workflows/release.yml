@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -51,20 +51,26 @@ jobs:
           fi
           echo "RELEASE_TAG=${TAG}" >> "${GITHUB_ENV}"
 
-      - name: Checkout tagged commit (no third-party actions)
+      - name: Checkout trusted local setup-uv action from workflow revision
         run: |
           git init .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "${GITHUB_SHA}"
+          git checkout FETCH_HEAD -- .github/actions/setup-uv
+
+      - name: Setup uv (pinned & SHA-256 verified)
+        uses: ./.github/actions/setup-uv
+
+      - name: Checkout tagged commit cleanly (no third-party actions)
+        run: |
+          rm -rf .github
+          git read-tree --empty
           if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
             git fetch --depth 1 origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
             git checkout --detach "refs/tags/${RELEASE_TAG}"
           else
-            git fetch --depth 1 origin "${GITHUB_SHA}"
             git checkout --detach FETCH_HEAD
           fi
-
-      - name: Setup uv (pinned & SHA-256 verified)
-        uses: ./.github/actions/setup-uv
 
       - name: Verify uv.lock consistency
         run: uv lock --check

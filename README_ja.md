@@ -375,8 +375,8 @@ uv sync
   * **CodeQL**: 静的解析によるコードスキャンを運用
   * **Rulesets & Immutable Releases**: `main` ブランチおよび `v*.*.*` リリースタグへの強制プッシュ・削除を禁止し、マージ前 CI チェックと公開済みリリースの改ざん防止を有効化
 * **CI による自動検証（GitHub Actions）**:
-  * ワークフロー（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)・[`.github/workflows/release.yml`](.github/workflows/release.yml)）は最小権限（`contents: read`）かつ外部サードパーティ製 Action 非依存（`local_only` 準拠）で構成し、ローカル Action（[`.github/actions/setup-uv`](.github/actions/setup-uv/action.yml)）によりバージョン固定＋SHA-256 検証済みの `uv` を導入しています。
-  * すべての push / Pull Request で `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`: スタイル・構文・インポート順・flake8-bandit セキュリティ）、リポジトリ衛生・ワークフローセキュリティテスト、および `pytest --nbmake` によるユニットテストと全 Notebook の実行テストを実施しています。
+  * ワークフロー（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)・[`.github/workflows/release.yml`](.github/workflows/release.yml)）はトップレベル最小権限（`contents: read`、`release.yml` の公開ジョブのみ `contents: write` に限定）かつ外部サードパーティ製 Action 非依存（`local_only` 準拠）で構成し、ローカル Action（[`.github/actions/setup-uv`](.github/actions/setup-uv/action.yml)）によりバージョン固定＋SHA-256 検証済みの `uv` を導入しています。
+  * `main` ブランチへの push および `main` を対象とした Pull Request ごとに `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`: スタイル・構文・インポート順・flake8-bandit セキュリティ）、リポジトリ衛生・ワークフローセキュリティテスト、および `pytest --nbmake` によるユニットテストと全 Notebook の実行テストを実施しています。
   * 定期実行（毎週）および変更時に **`pip-audit --strict -s osv`** を実行し、依存パッケージに既知の脆弱性（CVE）がないか検査しています。
 * **ガバナンス・引用メタデータ・AI エージェント対応**:
   * [`.github/CODEOWNERS`](.github/CODEOWNERS) によるワークフロー・依存定義保護に加え、YAML Issue Forms、[`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)、[`CITATION.cff`](CITATION.cff)、[`AGENTS.md`](AGENTS.md)、および [`.github/copilot-instructions.md`](.github/copilot-instructions.md) を整備し、人間と AI エージェント双方のコントリビューション品質を高めています。
