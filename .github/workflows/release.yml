@@ -7,9 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag name (e.g., v1.4.0)"
+        description: "Release tag name (e.g., v1.5.0)"
         required: true
         type: string
+      previous_tag:
+        description: "Optional comparison base tag (auto-detected if omitted)"
+        required: false
+        default: ""
+        type: string
+      draft:
+        description: "Create as draft release for review before publishing"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -22,6 +32,7 @@ jobs:
   verify:
     name: Verify Release Candidate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       EVENT_NAME: ${{ github.event_name }}
       INPUT_TAG: ${{ inputs.tag }}
@@ -74,15 +85,18 @@ jobs:
         run: uv run pytest --nbmake
 
   release:
-    name: Publish GitHub Release
+    name: Summarize Diff & Publish GitHub Release
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       EVENT_NAME: ${{ github.event_name }}
       INPUT_TAG: ${{ inputs.tag }}
+      INPUT_PREV_TAG: ${{ inputs.previous_tag }}
+      INPUT_DRAFT: ${{ inputs.draft }}
       REF_NAME: ${{ github.ref_name }}
     steps:
       - name: Determine and validate release tag
@@ -98,11 +112,11 @@ jobs:
           fi
           echo "RELEASE_TAG=${TAG}" >> "${GITHUB_ENV}"
 
-      - name: Checkout tag and fetch history (no third-party actions)
+      - name: Checkout tag with full history for diff summary (no third-party actions)
         run: |
           git init .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --tags --depth 1 origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          git fetch --tags --prune origin
           git checkout --detach "refs/tags/${RELEASE_TAG}"
 
       - name: Generate SHA256 checksums for dependency manifests
@@ -110,49 +124,36 @@ jobs:
           sha256sum pyproject.toml uv.lock .python-version > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Build release notes and publish GitHub Release
+      - name: Generate diff summary and release notes
         run: |
-          TAG_TYPE=$(git cat-file -t "refs/tags/${RELEASE_TAG}")
-          if [ "${TAG_TYPE}" = "tag" ]; then
-            RELEASE_TITLE=$(git for-each-ref --format='%(contents:subject)' "refs/tags/${RELEASE_TAG}")
-            TAG_BODY=$(git for-each-ref --format='%(contents:body)' "refs/tags/${RELEASE_TAG}")
-          else
-            RELEASE_TITLE="${RELEASE_TAG}"
-            TAG_BODY=""
+          ARGS=(
+            --tag "${RELEASE_TAG}"
+            --repo "${GITHUB_REPOSITORY}"
+            --output release_notes.md
+            --title-output release_title.txt
+          )
+          if [ -n "${INPUT_PREV_TAG:-}" ]; then
+            ARGS+=(--previous-tag "${INPUT_PREV_TAG}")
           fi
-          RELEASE_TITLE="${RELEASE_TITLE:-$RELEASE_TAG}"
+          python3 .github/scripts/generate_release_notes.py "${ARGS[@]}"
+          cat release_notes.md >> "${GITHUB_STEP_SUMMARY}"
 
-          GENERATED_NOTES=$(gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-            -f tag_name="${RELEASE_TAG}" \
-            --jq '.body' || true)
-
-          {
-            if [ -n "${TAG_BODY}" ]; then
-              printf '%s\n\n' "${TAG_BODY}"
-            fi
-            sed 's/^          //' <<'EOF'
-          ### ✅ 自動検証・セキュリティチェック結果
-          - `uv lock --check` / `uv sync --locked --all-groups`: 通過
-          - Ruff 静的解析・セキュリティチェック (`E`, `F`, `I`, `S`): 通過
-          - `pip-audit --strict` 脆弱性監査: 既知の脆弱性なし
-          - `pytest --nbmake` ユニットテスト・全 Notebook 実行テスト: 通過
-
-          ### 🚀 環境セットアップ
-          ```bash
-          git clone https://github.com/skyblueao77/civil-engineering-python.git
-          cd civil-engineering-python
-          git checkout __RELEASE_TAG__
-          uv sync --locked
-          ```
-          EOF
-            if [ -n "${GENERATED_NOTES}" ]; then
-              printf '\n---\n\n%s\n' "${GENERATED_NOTES}"
-            fi
-          } | sed "s/__RELEASE_TAG__/${RELEASE_TAG}/g" > release_notes.md
-
-          PRERELEASE_FLAG=""
+      - name: Publish or update GitHub Release
+        run: |
+          RELEASE_TITLE=$(cat release_title.txt)
+          CREATE_FLAGS=()
+          EDIT_FLAGS=()
           if [[ "${RELEASE_TAG}" == *-* ]]; then
-            PRERELEASE_FLAG="--prerelease"
+            CREATE_FLAGS+=(--prerelease)
+            EDIT_FLAGS+=(--prerelease)
+          else
+            EDIT_FLAGS+=(--prerelease=false)
+          fi
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRAFT}" = "true" ]; then
+            CREATE_FLAGS+=(--draft)
+            EDIT_FLAGS+=(--draft)
+          else
+            EDIT_FLAGS+=(--draft=false)
           fi
 
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
@@ -160,12 +161,12 @@ jobs:
             gh release edit "${RELEASE_TAG}" \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
-              ${PRERELEASE_FLAG}
+              "${EDIT_FLAGS[@]}"
             gh release upload "${RELEASE_TAG}" SHA256SUMS.txt --clobber
           else
             gh release create "${RELEASE_TAG}" SHA256SUMS.txt \
               --verify-tag \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
-              ${PRERELEASE_FLAG}
+              "${CREATE_FLAGS[@]}"
           fi

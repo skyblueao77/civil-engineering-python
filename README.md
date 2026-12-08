@@ -726,14 +726,14 @@ Contributors should also read:
 
 ### 3. Release Automation
 
-Pushing a semantic version tag (for example, `v1.4.0`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to automatically verify the codebase and publish a GitHub Release:
+Pushing a semantic version tag (for example, `v1.5.0`) or running `workflow_dispatch` with an existing `tag` (plus optional `previous_tag` and `draft` inputs) executes [`.github/workflows/release.yml`](.github/workflows/release.yml) to verify the codebase and summarize changes from the previous release:
 
 1. Runs `uv lock --check`, full Ruff lint and security rules (`E`, `F`, `I`, `S`), `pip-audit --strict -s osv`, and `pytest --nbmake` (unit tests and all notebooks).
-2. Once all checks pass, generates categorized release notes using [`.github/release.yml`](.github/release.yml), attaches `SHA256SUMS.txt`, and publishes the GitHub Release.
+2. Once all checks pass, [`.github/scripts/generate_release_notes.py`](.github/scripts/generate_release_notes.py) summarizes the Git diff against the previous stable tag (or the immediately preceding tag, including prereleases, when releasing a prerelease tag; or `previous_tag` if specified), appends categorized PR notes via [`.github/release.yml`](.github/release.yml), attaches `SHA256SUMS.txt`, and publishes the GitHub Release (or saves an unpublished draft when `draft=true`).
 
 ```bash
-git tag -a v1.4.0 -m "v1.4.0 - Release summary"
-git push origin v1.4.0
+git tag -a v1.5.0 -m "v1.5.0 - Release summary"
+git push origin v1.5.0
 ```
 
 ---
