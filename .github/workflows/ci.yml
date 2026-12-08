@@ -21,6 +21,7 @@ jobs:
   verify:
     name: Lockfile, Lint, Unit & Notebook Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository (no third-party actions)
         run: |
@@ -49,6 +50,7 @@ jobs:
   dependency-audit:
     name: Dependency Vulnerability Audit (pip-audit)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository (no third-party actions)
         run: |
