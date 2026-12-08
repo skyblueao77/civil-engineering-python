@@ -740,10 +740,10 @@ uv run ruff check --fix .
 
 ### 3. リリース自動化
 
-本リポジトリでは、セマンティックバージョニング形式のタグ（例: `v1.5.0`）をプッシュ（または `workflow_dispatch` で実行）すると、[`.github/workflows/release.yml`](.github/workflows/release.yml) により自動検証・差分サマリー生成・GitHub Release 作成が行われます。
+本リポジトリでは、セマンティックバージョニング形式のタグ（例: `v1.5.0`）をプッシュ（または既存タグを指定して `workflow_dispatch` で手動実行）すると、[`.github/workflows/release.yml`](.github/workflows/release.yml) により自動検証・差分サマリー生成・GitHub Release 作成が行われます。
 
 1. `uv lock --check`、Ruff 全体チェック（`E`, `F`, `I`, `S`）、`pip-audit --strict -s osv`、`pytest --nbmake`（ユニットテストおよび全 Notebook）を自動実行します。
-2. 全チェック通過後、[`.github/scripts/generate_release_notes.py`](.github/scripts/generate_release_notes.py) が前回の安定版タグからの Git 差分（変更統計・教材モジュール差分・依存パッケージ差分・コミット履歴）を自動要約し、[`.github/release.yml`](.github/release.yml) による PR リリースノートおよび `SHA256SUMS.txt` とともに GitHub Release を公開します。
+2. 全チェック通過後、[`.github/scripts/generate_release_notes.py`](.github/scripts/generate_release_notes.py) が前回の安定版タグ（プレリリースタグの場合は安定版を含む直前のタグ、`previous_tag` 指定時はそのタグ）からの Git 差分（変更統計・教材モジュール差分・依存パッケージ差分・コミット履歴）を自動要約し、[`.github/release.yml`](.github/release.yml) による PR リリースノートおよび `SHA256SUMS.txt` とともに GitHub Release を公開します（手動実行で `draft=true` を指定した場合は下書きとして保存されます）。
 
 ```bash
 git tag -a v1.5.0 -m "v1.5.0 - リリース概要"

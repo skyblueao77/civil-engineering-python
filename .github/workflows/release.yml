@@ -141,12 +141,19 @@ jobs:
       - name: Publish or update GitHub Release
         run: |
           RELEASE_TITLE=$(cat release_title.txt)
-          FLAGS=()
+          CREATE_FLAGS=()
+          EDIT_FLAGS=()
           if [[ "${RELEASE_TAG}" == *-* ]]; then
-            FLAGS+=(--prerelease)
+            CREATE_FLAGS+=(--prerelease)
+            EDIT_FLAGS+=(--prerelease)
+          else
+            EDIT_FLAGS+=(--prerelease=false)
           fi
           if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRAFT}" = "true" ]; then
-            FLAGS+=(--draft)
+            CREATE_FLAGS+=(--draft)
+            EDIT_FLAGS+=(--draft)
+          else
+            EDIT_FLAGS+=(--draft=false)
           fi
 
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
@@ -154,12 +161,12 @@ jobs:
             gh release edit "${RELEASE_TAG}" \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
-              "${FLAGS[@]}"
+              "${EDIT_FLAGS[@]}"
             gh release upload "${RELEASE_TAG}" SHA256SUMS.txt --clobber
           else
             gh release create "${RELEASE_TAG}" SHA256SUMS.txt \
               --verify-tag \
               --title "${RELEASE_TITLE}" \
               --notes-file release_notes.md \
-              "${FLAGS[@]}"
+              "${CREATE_FLAGS[@]}"
           fi
