@@ -1,0 +1,35 @@
+name: 💡 新規教材・機能提案 (Content / Feature Request)
+description: 新しい土木工学×Pythonのテーマや教材改善の提案 / Suggest new learning materials or enhancements
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        新しい教材テーマや機能改善のご提案を歓迎します！
+        Suggestions for new civil engineering Python topics or enhancements are very welcome.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 提案の概要 / Summary
+      placeholder: "例: 河川水文データ（国土数値情報・水文水質データベース）の解析チュートリアル"
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 背景・ユースケース / Motivation & Use Case
+      description: どのような学習者・実務課題に役立つか教えてください。
+    validations:
+      required: true
+
+  - type: input
+    id: libraries
+    attributes:
+      label: 関連ライブラリ・ツール / Related Libraries (Optional)
+      placeholder: "例: pandas, geopandas, scipy, torch"
+    validations:
+      required: false

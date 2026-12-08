@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Discussions（質問・学習相談 / Q&A and Learning Help）
+    url: https://github.com/skyblueao77/civil-engineering-python/discussions
+    about: コードの使い方や学習上の質問は Issues ではなく Discussions をご利用ください / Ask questions and discuss learning topics in GitHub Discussions.
+  - name: 🔒 セキュリティ脆弱性の報告（Security Vulnerability）
+    url: https://github.com/skyblueao77/civil-engineering-python/security/advisories/new
+    about: 脆弱性や機密情報の誤掲載を発見した場合は公開 Issue を立てず、Private Vulnerability Reporting からご報告ください / Do not open public issues for security vulnerabilities.

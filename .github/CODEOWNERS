@@ -1,0 +1,13 @@
+# Code Owners — Protect CI/CD, supply chain, and governance files
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @skyblueao77
+
+# Require explicit maintainer review for CI workflows, local actions, and scripts
+/.github/ @skyblueao77
+/pyproject.toml @skyblueao77
+/uv.lock @skyblueao77
+/.python-version @skyblueao77
+/.pre-commit-config.yaml @skyblueao77
+/SECURITY.md @skyblueao77
+/AGENTS.md @skyblueao77
