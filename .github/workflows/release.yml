@@ -83,7 +83,11 @@ jobs:
 
       - name: Audit dependencies for known vulnerabilities
         run: |
-          uv run pip-audit --strict -s osv --timeout 60 || uv run pip-audit --strict -s osv --timeout 60
+          # Temporary ignores for transitive vulnerabilities with no fixed PyPI release yet (2027-01-02):
+          # - CVE-2026-137940 (pillow 13.0.0 via matplotlib): ImageMath INT32_MIN/-1 crash; unused here. Remove once pillow 13.1.0 is released and locked.
+          # - GHSA-g75f-g53v-794x (bleach 6.4.0 via nbconvert): linkify(parse_email=True) ReDoS; nbconvert only calls bleach.clean. Remove once upstream patches.
+          AUDIT_ARGS=(--strict -s osv --timeout 60 --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-g75f-g53v-794x)
+          uv run pip-audit "${AUDIT_ARGS[@]}" || uv run pip-audit "${AUDIT_ARGS[@]}"
 
       - name: Run pytest unit tests and execute all notebooks
         run: uv run pytest --nbmake
